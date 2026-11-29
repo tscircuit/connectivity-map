@@ -13,6 +13,14 @@ export class ConnectivityMap {
     }
   }
 
+  private createNextNetId(): string {
+    let netIndex = Object.keys(this.netMap).length
+    while (Object.hasOwn(this.netMap, `connectivity_net${netIndex}`)) {
+      netIndex += 1
+    }
+    return `connectivity_net${netIndex}`
+  }
+
   addConnections(connections: string[][]) {
     for (const connection of connections) {
       const existingNets = new Set<string>()
@@ -29,18 +37,16 @@ export class ConnectivityMap {
 
       if (existingNets.size === 0) {
         // If no existing nets found, create a new one
-        targetNetId = `connectivity_net${Object.keys(this.netMap).length}`
+        targetNetId = this.createNextNetId()
         this.netMap[targetNetId] = []
       } else if (existingNets.size === 1) {
         // If only one existing net found, use it
         targetNetId =
-          existingNets.values().next().value ??
-          `connectivity_net${Object.keys(this.netMap).length}`
+          existingNets.values().next().value ?? this.createNextNetId()
       } else {
         // If multiple nets found, merge them
         targetNetId =
-          existingNets.values().next().value ??
-          `connectivity_net${Object.keys(this.netMap).length}`
+          existingNets.values().next().value ?? this.createNextNetId()
         for (const netId of existingNets) {
           if (netId !== targetNetId) {
             const targetNet = this.netMap[targetNetId]
